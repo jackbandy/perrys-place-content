@@ -19,10 +19,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "_site"
 TOPICS = ["All alumni", "Class years", "Regions", "Careers", "Sports", "Programs and interests"]
-RUN_BY = {"college": "Official", "alumni": "Unofficial", "independent": "Independent"}
-PLATFORMS = {"facebook.com": "Facebook", "linkedin.com": "LinkedIn"}
+RUN_BY = {"college": "Official", "alumni": "Unofficial", "independent": "Independent", "search": "Search"}
+PLATFORMS = {"facebook.com": "Facebook", "linkedin.com": "LinkedIn", "bsky.app": "Bluesky",
+             "mastodon.social": "Mastodon", "threads.com": "Threads", "x.com": "X"}
 MIN_MEMBERS = 10
-MAX_BANNER_KB = 500
+MAX_BANNER_KB = {".png": 500, ".jpg": 500, ".gif": 1000}
 problems = []
 
 
@@ -99,15 +100,18 @@ def build_groups():
         })
     if not problems:
         groups.sort(key=lambda g: (TOPICS.index(g["topic"]),
+                                   g["affiliation"] == "Search",  # Searches go after the topic's groups.
                                    class_year(g["name"]) if g["topic"] == "Class years" else 0,
                                    g["name"].lower()))
     return groups
 
 
 def image_size(data):
-    """Width and height of a PNG or JPEG, or None."""
+    """Width and height of a PNG, JPEG or GIF, or None."""
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return struct.unpack(">II", data[16:24])
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return struct.unpack("<HH", data[6:10])
     if data[:2] == b"\xff\xd8":
         i = 2
         while i + 9 <= len(data) and data[i] == 0xFF:
@@ -122,8 +126,8 @@ def image_size(data):
 def build_banners():
     banners = []
     for where, row in read("banners.csv", ["file", "description", "credit", "link", "start", "end"]):
-        if not re.fullmatch(r"[a-z0-9-]+\.(png|jpg)", row["file"]):
-            problems.append(f"{where}: file must be lowercase letters, numbers and dashes, ending in .png or .jpg")
+        if not re.fullmatch(r"[a-z0-9-]+\.(png|jpg|gif)", row["file"]):
+            problems.append(f"{where}: file must be lowercase letters, numbers and dashes, ending in .png, .jpg or .gif")
             continue
         path = ROOT / "banners" / row["file"]
         if not path.is_file():
@@ -132,11 +136,11 @@ def build_banners():
         data = path.read_bytes()
         size = image_size(data)
         if size is None:
-            problems.append(f"{where}: {row['file']} isn't a PNG or JPEG image")
+            problems.append(f"{where}: {row['file']} isn't a PNG, JPEG or GIF image")
         elif size[0] != 2 * size[1] or size[0] < 1200:
             problems.append(f"{where}: {row['file']} is {size[0]}x{size[1]}; it must be twice as wide as it is tall, and at least 1200 wide")
-        if len(data) > MAX_BANNER_KB * 1000:
-            problems.append(f"{where}: {row['file']} is over {MAX_BANNER_KB} KB")
+        if len(data) > MAX_BANNER_KB[path.suffix] * 1000:
+            problems.append(f"{where}: {row['file']} is over {MAX_BANNER_KB[path.suffix]} KB")
         for column in ("description", "credit"):
             if not row[column]:
                 problems.append(f"{where}: {column} is missing")

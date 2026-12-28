@@ -26,7 +26,7 @@ If a value contains a comma, put double quotes around it.
 | `name` | The name as it appears on the group's page |
 | `url` | Full `https://` link |
 | `topic` | `All alumni`, `Class years`, `Regions`, `Careers`, `Sports`, or `Programs and interests` |
-| `run_by` | `college`, `alumni`, or `independent` |
+| `run_by` | `college`, `alumni`, or `independent`; or `search` for a public search on a social media site, which isn't a group |
 | `access` | `public` or `private` |
 | `size` | Like `85 members` or `1.8K followers`; blank if unknown |
 | `checked` | The date you looked, like `2026-12-28` |
@@ -37,7 +37,7 @@ Groups must be for alumni of Wheaton College in Illinois (not Massachusetts) and
 
 | Column | What goes in it |
 |---|---|
-| `file` | The image's file name in `banners/`: PNG or JPG, exactly twice as wide as tall, at least 1200 wide, 500 KB at most |
+| `file` | The image's file name in `banners/`: PNG, JPG, or animated GIF, exactly twice as wide as tall, at least 1200 wide, 500 KB at most (1 MB for a GIF) |
 | `description` | What the image shows, for people using VoiceOver |
 | `credit` | Who made it |
 | `link` | Optional page to open when it's tapped |
