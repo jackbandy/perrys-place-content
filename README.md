@@ -15,6 +15,7 @@ Open the file on GitHub, click the pencil, make your edit, and choose **Propose 
 | Alumni groups | [`groups.csv`](groups.csv) |
 | Banners on the Home screen | [`banners.csv`](banners.csv), with the image in [`banners/`](banners) |
 | Menu, news feed, and contact links | [`links.csv`](links.csv) |
+| News searches | [`news.csv`](news.csv), a site's name and its full search link. Each site reads searches differently, so open the link and check that the stories are about the Illinois college |
 | Privacy policy | [`site/privacy.html`](site/privacy.html) |
 
 If a value contains a comma, put double quotes around it.

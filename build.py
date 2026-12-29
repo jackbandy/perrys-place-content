@@ -170,6 +170,18 @@ def build_links():
     return {"menu": links.get("menu"), "newsFeed": links.get("news_feed"), "contact": links.get("contact")}
 
 
+def build_news():
+    searches = []
+    for where, row in read("news.csv", ["name", "url"]):
+        if not row["name"]:
+            problems.append(f"{where}: name is missing")
+        check_url(where, row["url"])
+        if row["url"] in [s["url"] for s in searches]:
+            problems.append(f"{where}: this link is already listed")
+        searches.append(row)
+    return searches
+
+
 def updated():
     seconds = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     moment = datetime.fromtimestamp(int(seconds), timezone.utc) if seconds else datetime.now(timezone.utc)
@@ -179,7 +191,7 @@ def updated():
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "site", OUT)
-    content = {"updated": updated(), "links": build_links(), "banners": build_banners(), "groups": build_groups()}
+    content = {"updated": updated(), "links": build_links(), "newsSearches": build_news(), "banners": build_banners(), "groups": build_groups()}
     if problems:
         raise SystemExit("Please fix:\n" + "\n".join(f"- {p}" for p in problems))
     (OUT / "v1").mkdir(exist_ok=True)
