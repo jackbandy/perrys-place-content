@@ -182,6 +182,35 @@ def build_news():
     return searches
 
 
+def build_covenants():
+    """Each version of the Community Covenant, oldest first: details between --- lines, then the text."""
+    covenants = []
+    for path in sorted((ROOT / "covenant").glob("*.md")):
+        where = f"covenant/{path.name}"
+        parts = path.read_text(encoding="utf-8").split("---\n", 2)
+        if len(parts) != 3 or parts[0]:
+            problems.append(f"{where}: it must start with details between two --- lines")
+            continue
+        details = {}
+        for line in parts[1].splitlines():
+            key, _, value = line.partition(": ")
+            details[key] = value.strip().strip('"')
+        if details.get("year") != path.stem or not re.fullmatch(r"\d{4}", path.stem):
+            problems.append(f"{where}: the file name must be its year, like 2026.md")
+            continue
+        for key in ("label", "source"):
+            if not details.get(key):
+                problems.append(f"{where}: {key} is missing")
+        check_url(where, details.get("source", ""))
+        if not parts[2].strip():
+            problems.append(f"{where}: the text is missing")
+        covenants.append({"year": int(path.stem), "label": details.get("label"), "text": parts[2].strip(),
+                          "source": details.get("source_detail") or details.get("source"), "note": details.get("note")})
+    if not covenants:
+        problems.append("covenant: at least one version is needed")
+    return covenants
+
+
 def updated():
     seconds = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     moment = datetime.fromtimestamp(int(seconds), timezone.utc) if seconds else datetime.now(timezone.utc)
@@ -191,12 +220,13 @@ def updated():
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(ROOT / "site", OUT)
-    content = {"updated": updated(), "links": build_links(), "newsSearches": build_news(), "banners": build_banners(), "groups": build_groups()}
+    content = {"updated": updated(), "links": build_links(), "newsSearches": build_news(), "banners": build_banners(), "groups": build_groups(),
+               "covenants": build_covenants()}
     if problems:
         raise SystemExit("Please fix:\n" + "\n".join(f"- {p}" for p in problems))
     (OUT / "v1").mkdir(exist_ok=True)
     (OUT / "v1/content.json").write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"OK: {len(content['groups'])} groups, {len(content['banners'])} banners")
+    print(f"OK: {len(content['groups'])} groups, {len(content['banners'])} banners, {len(content['covenants'])} covenants")
 
 
 if __name__ == "__main__":

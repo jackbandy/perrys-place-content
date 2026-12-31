@@ -2,7 +2,7 @@
 
 # Perry's Place content
 
-The banners, alumni groups, and links shown in Perry's Place, an unofficial iOS app for people living life after Wheaton. Changes here reach the app without an App Store update.
+The banners, alumni groups, links, and Community Covenant texts shown in Perry's Place, an unofficial iOS app for people living life after Wheaton. Changes here reach the app without an App Store update.
 
 Perry's Place is not affiliated with, endorsed by, or sponsored by Wheaton College or anyone else listed here.
 
@@ -16,6 +16,7 @@ Open the file on GitHub, click the pencil, make your edit, and choose **Propose 
 | Banners on the Home screen | [`banners.csv`](banners.csv), with the image in [`banners/`](banners) |
 | Menu, news feed, and contact links | [`links.csv`](links.csv) |
 | News searches | [`news.csv`](news.csv), a site's name and its full search link. Each site reads searches differently, so open the link and check that the stories are about the Illinois college |
+| Community Covenant versions | [`covenant/`](covenant), one file per version |
 | Privacy policy | [`site/privacy.html`](site/privacy.html) |
 
 If a value contains a comma, put double quotes around it.
@@ -45,6 +46,10 @@ Groups must be for alumni of Wheaton College in Illinois (not Massachusetts) and
 | `start`, `end` | Optional first and last days to show it |
 
 **Only add images you made or have permission to use.** College logos, photos, and artwork need the college's permission. Anything added here is public and stays in the history.
+
+### Community Covenant
+
+Each file in [`covenant/`](covenant) is one version, named for its year. Between the `---` lines at the top, `source` comes first and links to where the text came from. `label` is the name in the app's list, `source_detail` describes the source more exactly, and `note` is optional. The app shows the label, the note, and `source_detail`, or `source` if there isn't one. Below that is the text, which should match the source word for word. It can use `##` headings, `-` and `1.` lists, `>` quotes, `*italics*`, and `**bold**`.
 
 ## How it's published
 
